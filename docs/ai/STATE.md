@@ -13,7 +13,8 @@ Current status as of 2026-12-19.
 - [x] **Doku**: `PITFALLS.md`, `DECISIONS.md`, `DOMAIN.md:27` (BellCollection-Drift korrigiert).
 
 ## Pending
-- [ ] **User-Aktion**: Melder-Bestätigung auf dem Galaxy A55; dafür Build bereitstellen (Release via Version-Bump+Tag oder Debug-APK am Issue) und im Namen des Eigentümers kommentieren.
+- [ ] **Release v3.2.3**: getaggt und gepusht (Play Alpha via Release-Workflow, GitHub Release, F-Droid-Auto-Update über den Tag).
+- [ ] **User-Aktion**: Melder-Bestätigung auf dem Galaxy A55; im Namen des Eigentümers auf Issue #294 kommentieren.
 - [ ] Issue #294 erst nach der A55-Bestätigung schließen.
 
 ## Blockers
