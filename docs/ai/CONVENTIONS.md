@@ -197,7 +197,7 @@ Manual process (no release script — the historical `scripts/release.sh` refere
     - `setup.sh`: Bootstraps the local `.venv`.
     - `check_status.py`: Lists current tracks and releases.
     - `update_notes.py`: Updates release notes for a specific track. Usage: `.venv/bin/python3 scripts/play_store/update_notes.py <track> <notes> [language]`
-    - `activate_alpha_bundle.py`: Re-activates a specific version code in a Play track if it was deactivated (defaults to alpha; pass e.g. `--track beta`).
+    - `activate_bundle.py`: Re-activates a specific version code in a Play track if it was deactivated (defaults to `production`; pass e.g. `--track alpha` for a still-configured testing track).
 
 - **No Automated Blind Scripts**: The LLM performs translations interactively with explicit Zen meditation context. Script-based, context-free automated translation of meditation-specific strings (e.g. via Google Translate API, MyMemory, or any batch script) is **strictly forbidden**. Every locale must be translated by an LLM sub-agent that understands Zazen, Kinhin, mindfulness, and singing-bowl terminology.
 - **Extremely Strict LLM Instructions**: When using LLMs for translation, you **MUST** provide extremely precise instructions regarding XML tags and placeholders (`%s`, `%1$d`, `&lt;`, `&gt;`). LLMs often corrupt these in low-resource languages, leading to runtime formatting crashes.

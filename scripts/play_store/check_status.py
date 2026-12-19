@@ -52,10 +52,14 @@ def check_status():
             print(f"\nTrack: {name}")
 
             for release in track.get('releases', []):
-                ver = release.get('versionCodes', ['?'])
+                ver = release.get('versionCodes', [])
                 status = release.get('status', 'unknown')
                 release_name = release.get('name', 'no name')
-                print(f"  [{status}] Version: {ver} ({release_name})")
+                if ver:
+                    print(f"  [{status}] Version: {ver} ({release_name})")
+                else:
+                    label = 'deactivated' if str(release_name).lower() == 'deactivated' else 'no version codes'
+                    print(f"  [{status}] Version: none ({label})")
                 if 'releaseNotes' in release:
                     for note in release['releaseNotes']:
                         lang = note.get('language', '??')

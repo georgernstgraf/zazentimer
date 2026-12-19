@@ -1,3 +1,9 @@
+"""Activate a versionCode on a Google Play track.
+
+Defaults to the ``production`` track. Use ``--track`` to target another track
+(e.g. ``--track alpha``) if it is still configured in the Play Console.
+"""
+
 import argparse
 import os
 import sys
@@ -29,7 +35,7 @@ def get_version_name(version_code):
         return name_match.group(1)
     return None
 
-def activate_bundle(version_code, track_name='alpha'):
+def activate_bundle(version_code, track_name='production'):
     script_dir = os.path.dirname(os.path.abspath(__file__))
     key_path = os.path.join(script_dir, "../../google/play-api-key.json")
     package_name = get_package_name()
@@ -62,8 +68,8 @@ def activate_bundle(version_code, track_name='alpha'):
         if status == 404 or 'track' in content.lower():
             print(
                 f"Manual step required: track '{track_name}' is not configured in the Play Console. "
-                "Open Google Play Console -> your app -> Test and release -> Testing -> Open testing, "
-                "create/activate the open testing track and add at least one tester list, then re-run this script."
+                f"Open Google Play Console -> your app -> Test and release -> '{track_name}', "
+                "create/activate the track (and add a tester list if it requires one), then re-run this script."
             )
         else:
             print(
@@ -111,8 +117,8 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--track",
-        default="alpha",
-        help="Play track to update (default: alpha)",
+        default="production",
+        help="Play track to update (default: production)",
     )
     args = parser.parse_args()
 

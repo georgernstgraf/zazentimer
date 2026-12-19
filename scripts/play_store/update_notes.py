@@ -78,6 +78,8 @@ def update_release_notes(track_name, new_notes, language='de-DE'):
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         print("Usage: python3 update_notes.py <track> <notes> [language]")
+        print("  <track>: production, internal, alpha, or beta")
+        print("  [language]: optional, defaults to de-DE")
         sys.exit(1)
 
     TRACK = sys.argv[1].lower()  # Force lowercase for Google Play API
@@ -88,7 +90,7 @@ if __name__ == "__main__":
         update_release_notes(TRACK, NOTES, LANG)
     except Exception as e:
         if "Track not found" in str(e):
-            print(f"Error: Track '{TRACK}' not found. Use lowercase names like 'alpha', 'internal', 'beta', or 'production'.")
+            print(f"Error: Track '{TRACK}' not found. Use lowercase names like 'production', 'internal', 'alpha', or 'beta'.")
         else:
             print(f"Error: {e}")
         sys.exit(1)

@@ -23,7 +23,7 @@ For F-Droid assets, see [`../fastlane/metadata/README.md`](../fastlane/metadata/
 | `setup.sh` | Bootstraps the local `.venv/` Python environment. |
 | `check_status.py` | Lists current Play Console tracks and releases. |
 | `update_notes.py` | Updates "what's new" release notes for a specific track **via the Play Console Publishing API** (`service.edits().tracks().update(...)` at `update_notes.py:67`). Usage: `.venv/bin/python3 scripts/play_store/update_notes.py <track> <notes> [language]`. |
-| `activate_alpha_bundle.py` | Re-activates a deactivated version code in the alpha track. |
+| `activate_bundle.py` | Re-activates a deactivated version code on a track (defaults to `production`; override with `--track`). |
 
 ## Known inconsistencies (documented, not fixed)
 
@@ -31,7 +31,7 @@ For F-Droid assets, see [`../fastlane/metadata/README.md`](../fastlane/metadata/
   Play Console Publishing API directly and performs **zero disk writes**. The
   only consumer of `distribution/whatsnew/` is the `release.yml` CI workflow.
 - **Locale mismatch:** `update_notes.py` defaults to `de-DE` (`update_notes.py:19`,
-  `:85`), while `distribution/whatsnew/` ships only `whatsnew-en-GB`. These two
+  `:87`), while `distribution/whatsnew/` ships only `whatsnew-en-GB`. These two
   release-notes channels are independent and out of sync by design — do not
   "fix" this without coordinating both paths.
 - **`store-listings.json` has no in-repo consumer.** Its path into Play Console

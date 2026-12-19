@@ -135,8 +135,12 @@ All operations use the python interpreter from the local `.venv`:
   ```bash
   .venv/bin/python3 scripts/play_store/update_notes.py <track> "<notes>" [language]
   ```
-  - `<track>`: `alpha`, `internal`, `beta`, `production`
+  - `<track>`: `production`, `internal`, `alpha`, `beta`
   - `[language]`: Optional, defaults to `de-DE`
+- **Activate a Bundle**: Re-activates a deactivated version code on a track (defaults to `production`).
+  ```bash
+  .venv/bin/python3 scripts/play_store/activate_bundle.py [version_code] [--track <track>]
+  ```
 
 ### CI/CD Pipeline
 For GitHub Actions runners, the raw Service Account JSON key content must be stored in a GitHub repository Secret named `PLAY_SERVICE_ACCOUNT_JSON` to allow automated production tracking.
