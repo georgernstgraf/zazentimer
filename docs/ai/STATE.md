@@ -13,7 +13,7 @@ Current status as of 2026-12-19.
 - [x] **Doku**: `PITFALLS.md`, `DECISIONS.md`, `DOMAIN.md:27` (BellCollection-Drift korrigiert).
 
 ## Pending
-- [x] **Release v3.2.3**: getaggt und gepusht; Live in Play Open Testing (Beta-Track, status completed, versionCode 3020300), GitHub Release vorhanden, F-Droid-Auto-Update über den Tag. Release-Workflow veröffentlicht künftig in den Beta-Track (Open Testing).
+- [x] **Release v3.2.3**: getaggt und gepusht; live im Play-Store-Production-Track (status completed, versionCode 3020300, Release Notes en-GB), GitHub Release vorhanden, F-Droid-Auto-Update über den Tag. Testing-Tracks alpha (Closed Testing) und beta (Open Testing) deaktiviert (Release 3020300 durch leeren „Deactivated“-Release ersetzt); internal unverändert. Release-Workflow veröffentlicht künftig im Production-Track.
 - [ ] **User-Aktion**: Melder-Bestätigung auf dem Galaxy A55; im Namen des Eigentümers auf Issue #294 kommentieren.
 - [ ] Issue #294 erst nach der A55-Bestätigung schließen.
 

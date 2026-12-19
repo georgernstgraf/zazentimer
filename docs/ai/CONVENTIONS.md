@@ -79,7 +79,7 @@ Manual process (no release script — the historical `scripts/release.sh` refere
 3. Update `distribution/whatsnew/whatsnew-en-GB` with curated "What's new" text (Play Store reads this via `r0adkll/upload-google-play@v1`'s `whatsNewDirectory` parameter). Keep lines ≤80 chars; the file is plain text.
 4. `git add . && git commit -m "chore: bump version to X.Y.Z"`
 5. `git tag vX.Y.Z`
-6. `git push origin main vX.Y.Z` — pushing the tag triggers `.github/workflows/release.yml` → build → sign → upload to Play Store beta track (open testing, status: completed, live to open testers immediately). The Play upload step carries `continue-on-error: true`, so verify the run manually with `gh run view` rather than relying on the workflow's overall green status.
+6. `git push origin main vX.Y.Z` — pushing the tag triggers `.github/workflows/release.yml` → build → sign → upload to Play Store production track (status: completed, full rollout, live to all users immediately). The Play upload step carries `continue-on-error: true`, so verify the run manually with `gh run view` rather than relying on the workflow's overall green status.
 7. F-Droid's `AutoUpdateMode: Version` + `UpdateCheckMode: Tags` picks up the new tag automatically; the in-repo `.fdroid.yml` is the build recipe. An MR in `fdroiddata` is only needed for the initial submission (done in #242) or metadata config changes — not for routine version bumps.
 
 ## F-Droid Metadata
