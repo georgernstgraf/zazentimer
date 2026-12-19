@@ -4,15 +4,22 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 import android.net.Uri
 import com.google.common.truth.Truth.assertThat
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkConstructor
+import io.mockk.mockkObject
 import io.mockk.runs
+import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
+import io.mockk.verifyOrder
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertThrows
@@ -43,11 +50,14 @@ class AudioTest {
         every { anyConstructed<MediaPlayer>().prepare() } just runs
         every { anyConstructed<MediaPlayer>().setVolume(any(), any()) } just runs
         every { anyConstructed<MediaPlayer>().start() } just runs
+        every { anyConstructed<MediaPlayer>().setPlaybackParams(any()) } just runs
         every { anyConstructed<MediaPlayer>().setOnCompletionListener(any()) } just runs
         every { anyConstructed<MediaPlayer>().isLooping = any() } just runs
         every { anyConstructed<MediaPlayer>().stop() } just runs
         every { anyConstructed<MediaPlayer>().reset() } just runs
         every { anyConstructed<MediaPlayer>().release() } just runs
+        mockkObject(AudioWarmup)
+        coEvery { AudioWarmup.warmUp(any()) } just runs
     }
 
     @After
@@ -213,6 +223,65 @@ class AudioTest {
 
         verify { anyConstructed<MediaPlayer>().reset() }
         verify { anyConstructed<MediaPlayer>().setVolume(0.5f, 0.5f) }
+        verify(exactly = 2) { anyConstructed<MediaPlayer>().setPlaybackParams(any()) }
         assertThat(audio.isPlaying()).isTrue()
+    }
+
+    @Test
+    fun playAbsVolume_forcesNormalPlaybackSpeed() {
+        val uri = Uri.parse("android.resource://at.priv.graf.zazentimer/1234")
+
+        val audio = Audio(context)
+        runBlocking { audio.playAbsVolume(uri, 100) }
+
+        val params = slot<PlaybackParams>()
+        verifyOrder {
+            anyConstructed<MediaPlayer>().start()
+            anyConstructed<MediaPlayer>().setPlaybackParams(capture(params))
+        }
+        assertThat(params.captured.speed).isWithin(0.0001f).of(1.0f)
+        assertThat(params.captured.pitch).isWithin(0.0001f).of(1.0f)
+    }
+
+    @Test
+    fun playAbsVolume_playbackParamsFailure_stillPlays() {
+        every { anyConstructed<MediaPlayer>().setPlaybackParams(any()) } throws
+            IllegalArgumentException("unsupported")
+        val uri = Uri.parse("android.resource://at.priv.graf.zazentimer/1234")
+
+        val audio = Audio(context)
+        runBlocking { audio.playAbsVolume(uri, 100) }
+
+        assertThat(audio.isPlaying()).isTrue()
+        verify { anyConstructed<MediaPlayer>().start() }
+    }
+
+    @Test
+    fun playAbsVolume_firstCreation_warmsUpOnceBeforePrepare() {
+        val uri = Uri.parse("android.resource://at.priv.graf.zazentimer/1234")
+
+        val audio = Audio(context)
+        runBlocking { audio.playAbsVolume(uri, 100) }
+
+        coVerify(exactly = 1) { AudioWarmup.warmUp(any()) }
+        coVerifyOrder {
+            AudioWarmup.warmUp(any())
+            anyConstructed<MediaPlayer>().setDataSource(any<Context>(), any<Uri>())
+            anyConstructed<MediaPlayer>().prepare()
+        }
+    }
+
+    @Test
+    fun playAbsVolume_reusePath_doesNotWarmUp() {
+        val uri1 = Uri.parse("android.resource://at.priv.graf.zazentimer/1111")
+        val uri2 = Uri.parse("android.resource://at.priv.graf.zazentimer/2222")
+
+        val audio = Audio(context)
+        runBlocking {
+            audio.playAbsVolume(uri1, 100)
+            audio.playAbsVolume(uri2, 50)
+        }
+
+        coVerify(exactly = 1) { AudioWarmup.warmUp(any()) }
     }
 }

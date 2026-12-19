@@ -1,21 +1,22 @@
 # Project State
 
-Current status as of 2026-06-24.
+Current status as of 2026-12-19.
 
 ## Current Focus
-#293 (intermittent overflow-menu UI test flakes under sustained emulator load). Fix verified on both affected API levels (29 and 33) — all 44 tests pass each.
+#294 (gestreckte erste Gong-Wiedergabe auf Samsung Galaxy A55/One UI). Defensive Mitigation A+B implementiert (PlaybackParams(1.0) + Silent-AudioTrack-Warm-up im `Audio.playAbsVolume`-Erzeugungspfad). Auf dem SM-A032F nicht reproduzierbar; Regressionscheck dort bestanden/ausstehend (siehe unten). **Issue bleibt offen bis zur Melder-Bestätigung auf dem Galaxy A55.**
 
 ## Completed (this cycle)
-- [x] **#293 fix**: Hardened `ScreenRobot.clickToolbarOverflowItem` — added `onIdle()` before opening, wrapped open-and-find in a 3-attempt retry loop, increased `waitForExists` from 2s to 4s, prefer Espresso's `openActionBarOverflowOrOptionsMenu` with UiAutomator fallback. Added `onIdle()` after screen-transition navigations in `SettingsPage.clickManageBells` and `SessionEditPage.clickAddSection` (replaced `Thread.sleep(1500)`).
-- [x] **Verification**: API 33 (Phase 1: OK 40 tests, Phase 2: OK 4 tests — PASS), API 29 (Phase 1: OK 40 tests, Phase 2: OK 4 tests — PASS). Both were the APIs that flaked in the original 2026-06-24 matrix run.
-- [x] **detekt + ktlintFormat + compileDebugAndroidTestKotlin + assembleDebugAndroidTest**: all pass.
+- [x] **#294 fix**: `Audio.configurePlayer()`-Konsolidierung, `PlaybackParams(1.0f)` nach `start()`, `@Volatile player`, `ensureActive()` nach Warm-up; neuer `AudioWarmup` (dynamischer Buffer `max(getMinBufferSize, 60 ms)`, ein voller Stille-Buffer, Position-Warten mit Deadline `max(250 ms, 4×Buffer-Dauer)`, Skip/Fehler mit `Log.w`, Erfolgs-Log `ZMT_AudioWarmup`).
+- [x] **Unit-Tests**: `AudioTest` (Rate/Pitch nach `start()`, Fehlerpfad, Warm-up 1× vor `prepare`/0× auf Reuse-Pfad) + neuer `AudioWarmupTest` (Buffer-Dynamik, volle Buffer-Schreibmenge, Position-Kriterium, Deadline, `write <= 0`, Exception, State-Skip, Negativ-MinBuffer, Builder-Attribute/Format).
+- [x] **Verifikation**: audio-Unit-Tests, `detekt`, `ktlintCheck`, `assembleDebug` grün; Instrumentierung + SM-A032F-Regressionscheck (Logcat-Wall-Clock ±10 % von `bell2` ≈ 12,8 s, keine `ZMT_AudioWarmup`-Warnungen) siehe Logs.
+- [x] **Doku**: `PITFALLS.md`, `DECISIONS.md`, `DOMAIN.md:27` (BellCollection-Drift korrigiert).
 
 ## Pending
-- [ ] Full 14-API matrix run to confirm no regression on other API levels (optional — fix is test-infrastructure-only and conservative).
+- [ ] **User-Aktion**: Melder-Bestätigung auf dem Galaxy A55; dafür Build bereitstellen (Release via Version-Bump+Tag oder Debug-APK am Issue) und im Namen des Eigentümers kommentieren.
+- [ ] Issue #294 erst nach der A55-Bestätigung schließen.
 
 ## Blockers
 None.
 
 ## Next Session Suggestion
-- Tag `tested-2026-06-24` on the latest green commit if the full matrix is confirmed clean.
-- Investigate other pre-existing UI flakes if they recur on future matrix runs.
+- Nach Melder-Rückmeldung: bei weiterhin gestreckter Wiedergabe gezielte Fragen (Tonlage verändert oder nur länger? nach jedem App-Start oder nur nach Telefon-Neustart? auch beim ersten Gong nach langer Stille in der Meditation?) und Diagnose-Folgelauf.

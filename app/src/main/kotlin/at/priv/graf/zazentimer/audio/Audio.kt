@@ -4,17 +4,22 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 import android.net.Uri
 import android.os.Build
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 class Audio(
     private val context: Context,
+    private val warmUp: suspend (Context) -> Unit = AudioWarmup::warmUp,
 ) : MediaPlayer.OnCompletionListener {
     @Volatile
     private var playing: Boolean = false
+
+    @Volatile
     private var player: MediaPlayer? = null
     private val manager: AudioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
@@ -34,24 +39,7 @@ class Audio(
         volume: Int,
     ): MediaPlayer {
         Log.d(TAG, "preparing Audio Player")
-        val mediaPlayer = MediaPlayer()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            mediaPlayer.setAudioAttributes(
-                AudioAttributes
-                    .Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build(),
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            mediaPlayer.setAudioStreamType(AudioManager.STREAM_ALARM)
-        }
-        mediaPlayer.setDataSource(this.context, uri)
-        mediaPlayer.prepare()
-        val f = volume / VOLUME_SCALE
-        mediaPlayer.setVolume(f, f)
-        return mediaPlayer
+        return configurePlayer(MediaPlayer(), uri, volume)
     }
 
     private fun reuseExistingPlayer(
@@ -61,6 +49,14 @@ class Audio(
     ): MediaPlayer {
         Log.d(TAG, "Reusing existing Audio Player")
         player.reset()
+        return configurePlayer(player, uri, volume)
+    }
+
+    private fun configurePlayer(
+        player: MediaPlayer,
+        uri: Uri,
+        volume: Int,
+    ): MediaPlayer {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             player.setAudioAttributes(
                 AudioAttributes
@@ -78,6 +74,21 @@ class Audio(
         val f = volume / VOLUME_SCALE
         player.setVolume(f, f)
         return player
+    }
+
+    private fun applyNormalPlaybackRate(player: MediaPlayer) {
+        try {
+            player.playbackParams =
+                PlaybackParams()
+                    .setSpeed(NORMAL_PLAYBACK_RATE)
+                    .setPitch(NORMAL_PLAYBACK_RATE)
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "Cannot set playback params", e)
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "Playback params not supported", e)
+        } catch (e: UnsupportedOperationException) {
+            Log.w(TAG, "Playback params unsupported", e)
+        }
     }
 
     private fun stopAndRelease() {
@@ -112,6 +123,8 @@ class Audio(
                 if (p != null) {
                     reuseExistingPlayer(p, uri, volume)
                 } else {
+                    warmUp(this@Audio.context)
+                    ensureActive()
                     preparePlayer(uri, volume)
                 }
         }
@@ -120,6 +133,7 @@ class Audio(
         Log.d(TAG, "Start playing Bell")
         p.isLooping = false
         p.start()
+        applyNormalPlaybackRate(p)
         p.setOnCompletionListener(this)
     }
 
@@ -143,5 +157,6 @@ class Audio(
         private const val TAG = "ZMT_Audio"
 
         private const val VOLUME_SCALE = 100.0f
+        private const val NORMAL_PLAYBACK_RATE = 1.0f
     }
 }

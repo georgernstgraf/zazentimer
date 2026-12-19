@@ -24,7 +24,7 @@ Business rules and domain relationships not obvious from code.
 - A sound played at section boundaries during meditation.
 - 8 built-in bells loaded from `R.raw.*` (High Tone, Low Tone, 6 singing bowls).
 - Custom bells: user-imported audio files stored in app's `filesDir` with `"bell_"` prefix.
-- `BellCollection` singleton manages available bells.
+- Bells are stored in the Room `bells` table and accessed via `BellRepository`/`BellDao` (DB is the single source of truth since #270).
 
 ## Meditation Lifecycle
 1. User selects a session and presses Start.
