@@ -79,7 +79,7 @@ Manual process (no release script — the historical `scripts/release.sh` refere
 3. Update `distribution/whatsnew/whatsnew-en-GB` with curated "What's new" text (Play Store reads this via `r0adkll/upload-google-play@v1`'s `whatsNewDirectory` parameter). Keep lines ≤80 chars; the file is plain text.
 4. `git add . && git commit -m "chore: bump version to X.Y.Z"`
 5. `git tag vX.Y.Z`
-6. `git push origin main vX.Y.Z` — pushing the tag triggers `.github/workflows/release.yml` → build → sign → upload to Play Store alpha track (status: completed, live to alpha testers immediately). The Play upload step carries `continue-on-error: true`, so verify the run manually with `gh run view` rather than relying on the workflow's overall green status.
+6. `git push origin main vX.Y.Z` — pushing the tag triggers `.github/workflows/release.yml` → build → sign → upload to Play Store beta track (open testing, status: completed, live to open testers immediately). The Play upload step carries `continue-on-error: true`, so verify the run manually with `gh run view` rather than relying on the workflow's overall green status.
 7. F-Droid's `AutoUpdateMode: Version` + `UpdateCheckMode: Tags` picks up the new tag automatically; the in-repo `.fdroid.yml` is the build recipe. An MR in `fdroiddata` is only needed for the initial submission (done in #242) or metadata config changes — not for routine version bumps.
 
 ## F-Droid Metadata
@@ -197,7 +197,7 @@ Manual process (no release script — the historical `scripts/release.sh` refere
     - `setup.sh`: Bootstraps the local `.venv`.
     - `check_status.py`: Lists current tracks and releases.
     - `update_notes.py`: Updates release notes for a specific track. Usage: `.venv/bin/python3 scripts/play_store/update_notes.py <track> <notes> [language]`
-    - `activate_alpha_bundle.py`: Re-activates a specific version code (e.g. 3000300) in the alpha track if it was deactivated.
+    - `activate_alpha_bundle.py`: Re-activates a specific version code in a Play track if it was deactivated (defaults to alpha; pass e.g. `--track beta`).
 
 - **No Automated Blind Scripts**: The LLM performs translations interactively with explicit Zen meditation context. Script-based, context-free automated translation of meditation-specific strings (e.g. via Google Translate API, MyMemory, or any batch script) is **strictly forbidden**. Every locale must be translated by an LLM sub-agent that understands Zazen, Kinhin, mindfulness, and singing-bowl terminology.
 - **Extremely Strict LLM Instructions**: When using LLMs for translation, you **MUST** provide extremely precise instructions regarding XML tags and placeholders (`%s`, `%1$d`, `&lt;`, `&gt;`). LLMs often corrupt these in low-resource languages, leading to runtime formatting crashes.
