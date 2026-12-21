@@ -7,6 +7,7 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.swipeLeft
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.contrib.RecyclerViewActions
 import androidx.test.espresso.matcher.ViewMatchers.Visibility
@@ -95,6 +96,22 @@ class MainPage {
 
     fun verifySessionNameVisible(name: String): MainPage {
         onView(withText(name)).check(matches(isDisplayed()))
+        return this
+    }
+
+    fun swipeSessionAtPosition(position: Int): MainPage {
+        onView(withId(R.id.recycler_sessions))
+            .perform(
+                RecyclerViewActions.actionOnItemAtPosition<RecyclerView.ViewHolder>(
+                    position,
+                    swipeLeft(),
+                ),
+            )
+        return this
+    }
+
+    fun verifySessionCount(count: Int): MainPage {
+        robot.assertRecyclerViewItemCount(R.id.recycler_sessions, count)
         return this
     }
 

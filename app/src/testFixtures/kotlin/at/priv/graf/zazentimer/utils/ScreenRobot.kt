@@ -10,6 +10,7 @@ import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
 import androidx.test.espresso.ViewInteraction
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.contrib.RecyclerViewActions
 import androidx.test.espresso.matcher.ViewMatchers
@@ -142,7 +143,59 @@ class ScreenRobot {
         Espresso.pressBack()
     }
 
+    fun waitForTextDisplayed(text: String): ScreenRobot {
+        val deadline = System.currentTimeMillis() + SNACKBAR_WAIT_MS
+        while (System.currentTimeMillis() < deadline) {
+            try {
+                onView(withText(text)).check(matches(isDisplayed()))
+                return this
+            } catch (_: Throwable) {
+                Thread.sleep(POLL_INTERVAL_MS)
+            }
+        }
+        onView(withText(text)).check(matches(isDisplayed()))
+        return this
+    }
+
+    fun waitForSnackbarAction(textResId: Int): ScreenRobot {
+        val deadline = System.currentTimeMillis() + SNACKBAR_WAIT_MS
+        while (System.currentTimeMillis() < deadline) {
+            try {
+                onView(withText(textResId)).check(matches(isDisplayed()))
+                return this
+            } catch (_: Throwable) {
+                Thread.sleep(POLL_INTERVAL_MS)
+            }
+        }
+        onView(withText(textResId)).check(matches(isDisplayed()))
+        return this
+    }
+
+    fun clickSnackbarAction(textResId: Int): ScreenRobot {
+        waitForSnackbarAction(textResId)
+        onView(withText(textResId)).perform(click())
+        return this
+    }
+
+    fun waitForSnackbarActionToDisappear(textResId: Int): ScreenRobot {
+        val deadline = System.currentTimeMillis() + SNACKBAR_DISAPPEAR_WAIT_MS
+        while (System.currentTimeMillis() < deadline) {
+            try {
+                onView(withText(textResId)).check(matches(isDisplayed()))
+                Thread.sleep(POLL_INTERVAL_MS)
+            } catch (_: Throwable) {
+                return this
+            }
+        }
+        onView(withText(textResId)).check(doesNotExist())
+        return this
+    }
+
     companion object {
+        private const val POLL_INTERVAL_MS = 100L
+        private const val SNACKBAR_WAIT_MS = 3000L
+        private const val SNACKBAR_DISAPPEAR_WAIT_MS = 8000L
+
         fun clickChildViewWithId(id: Int): ViewAction =
             object : ViewAction {
                 override fun getConstraints(): Matcher<View> = isAssignableFrom(View::class.java)
