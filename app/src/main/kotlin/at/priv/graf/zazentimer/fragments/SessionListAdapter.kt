@@ -62,6 +62,7 @@ class SessionListAdapter(
         position: Int,
     ) {
         val item = items[position]
+        holder.itemView.translationX = 0f
 
         val sessionName = item.session.name
         val name: String =

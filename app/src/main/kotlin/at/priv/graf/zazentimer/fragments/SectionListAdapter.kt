@@ -59,6 +59,7 @@ class SectionListAdapter(
         position: Int,
     ) {
         val section = items[position]
+        holder.itemView.translationX = 0f
 
         val name: String =
             section.name?.takeIf { it.isNotEmpty() } ?: holder.itemView.context.getString(R.string.unnamed)
