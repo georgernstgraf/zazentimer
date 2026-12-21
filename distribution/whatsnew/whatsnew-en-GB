@@ -1,2 +1,2 @@
-Fix: gongs no longer sound stretched on first playback on some Samsung devices.
-Various stability and test-coverage improvements.
+Improved compatibility with the latest Android versions.
+Includes all fixes from 3.2.3.
