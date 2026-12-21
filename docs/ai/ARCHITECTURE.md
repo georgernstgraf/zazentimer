@@ -1,3 +1,12 @@
+---
+type: Architecture
+title: Architecture
+description: Living structural map of the system.
+tags: [knowledge, architecture]
+generated: { by: opencode/knowledge-persistence, at: 2026-12-21T23:31:00Z }
+status: stable
+---
+
 # Architecture
 
 Living structural map of the system as of 2026-06-14.

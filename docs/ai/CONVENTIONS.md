@@ -1,3 +1,12 @@
+---
+type: Conventions
+title: Conventions
+description: Coding patterns, naming rules, and style agreements to follow.
+tags: [knowledge, conventions]
+generated: { by: opencode/knowledge-persistence, at: 2026-12-21T23:31:00Z }
+status: stable
+---
+
 # Conventions
 
 Coding patterns, naming rules, and style agreements for this project.

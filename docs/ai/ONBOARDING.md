@@ -1,3 +1,12 @@
+---
+type: Onboarding
+title: Developer Onboarding
+description: Setup guide and project structure for new developers.
+tags: [knowledge, onboarding]
+generated: { by: opencode/knowledge-persistence, at: 2026-12-21T23:31:00Z }
+status: stable
+---
+
 # Developer Onboarding
 
 Setup guide for new developers joining the Zazen Meditation Timer project.

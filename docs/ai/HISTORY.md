@@ -1,3 +1,12 @@
+---
+type: History Archive
+title: History
+description: Append-only archive of superseded decisions and pruned entries.
+tags: [knowledge, history, audit]
+generated: { by: opencode/knowledge-persistence, at: 2026-12-21T23:31:00Z }
+status: stable
+---
+
 # History
 
 Superseded entries archive. Chronological record of decisions, pitfalls, and

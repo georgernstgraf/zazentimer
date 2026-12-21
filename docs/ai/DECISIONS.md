@@ -1,3 +1,16 @@
+---
+type: Decisions
+title: Decisions
+description: Active architectural and technical decisions still in force.
+tags: [knowledge, decisions]
+generated: { by: opencode/knowledge-persistence, at: 2026-12-21T23:35:00Z }
+status: stable
+sources:
+  - id: issue-295
+    resource: https://github.com/georgernstgraf/zazentimer/issues/295
+    title: "Play Console: deprecated edge-to-edge APIs via Material dialogs (release 3020300 / 3.2.3)"
+---
+
 # Decisions
 
 Architectural and technical decisions made in this project.
