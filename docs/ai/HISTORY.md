@@ -3,7 +3,7 @@ type: History Archive
 title: History
 description: Append-only archive of superseded decisions and pruned entries.
 tags: [knowledge, history, audit]
-generated: { by: opencode/knowledge-persistence, at: 2026-12-21T23:31:00Z }
+generated: { by: opencode/knowledge-persistence, at: 2026-12-22T13:15:00Z }
 status: stable
 ---
 
@@ -165,3 +165,7 @@ The following bugs were discovered and fixed during the 4-API matrix + #291 + #2
 
 ## 2026-06-24 (origin: discovered/fixed same day, reason: #289): `Assume.assumeTrue()` false-green on API 30 backup-restore tests
 - `BackupRestoreInstrumentedTest` used `Assume.assumeTrue(zipFile.exists())` to guard on the fixture. The script pushed the fixture via `adb push` to `/sdcard/Android/data/<pkg>/files/`, which failed on API 30 scoped storage (permission denied). The `Assume` skip caused `AndroidJUnitRunner` to report `OK (4 tests)` with 0 dots and exit 0 — a false green. The #289 issue went unnoticed until a targeted `--api 30` run revealed Phase 2 had zero dots. **Fix**: self-provision fixture from `app/src/androidTest/res/raw/` (no `adb push`); add `FailOnAssumptionSkipListener` as a future-regression guard; remove the dot-parser (GPU log interleaving broke it on API 34).
+
+## 2026-12-21 (SUPERSEDED 2026-12-22, origin: DECISIONS.md, reason: #296 Play-DEX warnings + owner asides): Release stays unminified — no R8/minify change
+- **Original entry** (from "Material 1.14.0 minimum — deprecated edge-to-edge APIs (#295)"): the Material 1.14.0 upgrade was chosen without any R8/minify change — "release stays `isMinifyEnabled = false`" — because R8 was considered a keep-rule/F-Droid risk; the tradeoff argued that the `androidx.activity`/`androidx.core` deprecated window calls remained unguarded in the release because it was unminified.
+- **Superseded because**: Play Console flagged release 3.2.4 / 3020400 with "Textcode-Optimierung" and "Obfuskations-Prozentsatz", and the owner decided on 2026-12-22 to fix these now in 3.2.5 (plus the owner asides "Die Dex-Kompression ist wichtig." and "Genauso wie die Dex-Obfuskation." — #296). Since 3.2.5 the release is R8-minified with resource shrinking, a deobfuscation mapping upload to Play, `SourceFile/LineNumberTable` kept, Navigation fragments and `Hilt_*` generated base classes kept. See DECISIONS.md "2026-12-22: R8/Minify, Resource-Shrinking, Deobfuscation-Mapping und DEX-Optimierung im Release (#296)".

@@ -54,5 +54,5 @@ Before running any emulator or test command:
 Guard rails:
 - If the SAME test fails with the SAME error twice in a row, the fix was wrong. Stop and escalate instead of looping.
 - Commit after each verified fix.
-- Auto-tag (`tested-YYYY-MM-DD`) only happens on full green runs with real display and no `--api` switch.
+- No auto-tag: `tested-YYYY-MM-DD` tags are created manually on the verified commit (after a full green run with real display and no `--api` switch); the auto-tag mechanism was removed in #289 (see `docs/ai/DECISIONS.md`).
 

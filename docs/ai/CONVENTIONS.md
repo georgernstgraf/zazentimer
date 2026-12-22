@@ -3,7 +3,7 @@ type: Conventions
 title: Conventions
 description: Coding patterns, naming rules, and style agreements to follow.
 tags: [knowledge, conventions]
-generated: { by: opencode/knowledge-persistence, at: 2026-12-21T23:31:00Z }
+generated: { by: opencode/knowledge-persistence, at: 2026-12-22T13:15:00Z }
 status: stable
 ---
 
@@ -88,8 +88,9 @@ Manual process (no release script — the historical `scripts/release.sh` refere
 3. Update `distribution/whatsnew/whatsnew-en-GB` with curated "What's new" text (Play Store reads this via `r0adkll/upload-google-play@v1`'s `whatsNewDirectory` parameter). Keep lines ≤80 chars; the file is plain text.
 4. `git add . && git commit -m "chore: bump version to X.Y.Z"`
 5. `git tag vX.Y.Z`
-6. `git push origin main vX.Y.Z` — pushing the tag triggers `.github/workflows/release.yml` → build → sign → upload to Play Store production track (status: completed, full rollout, live to all users immediately). The Play upload step carries `continue-on-error: true`, so verify the run manually with `gh run view` rather than relying on the workflow's overall green status.
+6. `git push origin main vX.Y.Z` — pushing the tag triggers `.github/workflows/release.yml` → build → sign → upload to Play Store production track (status: completed, full rollout, live to all users immediately) **and** `.github/workflows/fdroid-apk.yml` (signed reference APK for the GitHub release). The Play upload step carries `continue-on-error: true`, so verify the run manually with `gh run view` **and** confirm the upload with `.venv/bin/python3 scripts/play_store/check_status.py` (production `completed`, expected versionCode/versionName) rather than relying on the workflow's overall green status.
 7. F-Droid's `AutoUpdateMode: Version` + `UpdateCheckMode: Tags` picks up the new tag automatically; the in-repo `.fdroid.yml` is the build recipe. An MR in `fdroiddata` is only needed for the initial submission (done in #242) or metadata config changes — not for routine version bumps.
+8. **Release minimum standard (since 3.2.5, #296):** `isMinifyEnabled = true` + `isShrinkResources = true` in `app/build.gradle.kts`; `app/proguard-rules.pro` keeps `SourceFile,LineNumberTable`, renames the source file to `SourceFile`, and keeps the Navigation fragments plus the `Hilt_*` generated base classes (never add `-dontobfuscate`/`-dontoptimize`, never hollow out shrinking/obfuscation); `.github/workflows/release.yml` uploads `mappingFile: app/build/outputs/mapping/release/mapping.txt` to Play and archives it as `release-mapping`. After a release build, verify on the artifacts: fresh outputs (delete `app/build/outputs/*/release` first), `r8.json` in the AAB (`noShrinkingPercentage`/`noOptimizationPercentage`/`noObfuscationPercentage` ≤ 75, `isShrinkingEnabled`/`isOptimizationsEnabled`/`isObfuscationEnabled` = true), `mapping.txt` with line ranges, unminified DEX size, deterministic double build (identical SHA-256 of AAB and APK), and a release smoke on **API 35 and API 23** (all nav targets; uninstall the release package before stopping the emulator). Workflow changes must be in the tagged commit (tagged-tree rule); `-PversionCode`/`-PversionName` in `release.yml` are ineffective — the hardcoded bump in the tagged tree is authoritative.
 
 ## F-Droid Metadata
 - **Active submission MR:** https://gitlab.com/fdroid/fdroiddata/-/merge_requests/39945 (New App: Zazen Meditation Timer). Use `glab` CLI (authenticated as `schurlix`) for all GitLab API access — `gh` only works for GitHub. The MR metadata lives at `metadata/at.priv.graf.zazentimer.yml` in the fdroiddata repo; the app repo's `.fdroid.yml` is the build-recipe template that `AutoUpdateMode: Version` reads on new tags.
@@ -200,7 +201,7 @@ Manual process (no release script — the historical `scripts/release.sh` refere
 
 
 ## Play Store Automation
-- Service Account key is located at `~/.config/iron-country-322716-8ab0815de79f.json` (Local) or provided via GitHub Secrets for CI.
+- Service Account key is located at `google/play-api-key.json` in the repo root (resolved by `scripts/play_store/*.py` as `../../google/play-api-key.json` relative to the script; verified 2026-12-22, #296) or provided via GitHub Secrets for CI.
 - The Python environment is managed in the project root under `.venv/`.
 - Automation scripts are located in `scripts/play_store/`:
     - `setup.sh`: Bootstraps the local `.venv`.
