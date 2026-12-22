@@ -1,9 +1,11 @@
 package at.priv.graf.zazentimer
 
 import android.os.Build
+import android.view.View
 import androidx.test.espresso.Espresso.onIdle
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.UiController
+import androidx.test.espresso.ViewAction
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -17,6 +19,7 @@ import at.priv.graf.zazentimer.screens.MainPage
 import at.priv.graf.zazentimer.screens.MeditationPage
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
+import org.hamcrest.Matcher
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -66,7 +69,7 @@ class MainScreenDeadStateTest : AbstractZazenTest() {
             .verifyMainScreenIsDisplayed()
             .selectSessionByPosition(0)
 
-        onView(withId(R.id.but_start)).perform(click())
+        onView(withId(R.id.but_start)).perform(clickDirect())
 
         onIdle()
 
@@ -74,12 +77,12 @@ class MainScreenDeadStateTest : AbstractZazenTest() {
             .verifyMeditationScreenIsDisplayed()
             .verifyStopButtonDisplayed()
 
-        onView(withId(R.id.but_stop)).perform(click())
+        onView(withId(R.id.but_stop)).perform(clickDirect())
 
         onIdle()
 
         onView(withText(stopText)).inRoot(isDialog()).check(matches(isDisplayed()))
-        onView(withText(stopText)).inRoot(isDialog()).perform(click())
+        onView(withText(stopText)).inRoot(isDialog()).perform(clickDirect())
 
         onIdle()
 
@@ -87,4 +90,21 @@ class MainScreenDeadStateTest : AbstractZazenTest() {
 
         onView(withId(R.id.but_start)).check(matches(isEnabled()))
     }
+
+    // Direct View.performClick() on the main thread instead of Espresso's touch injection:
+    // under heavy main-thread jank a synthetic DOWN/UP pair can be treated as a long-press
+    // and the click listener never fires (observed on API 35, issue #296).
+    private fun clickDirect(): ViewAction =
+        object : ViewAction {
+            override fun getConstraints(): Matcher<View> = isDisplayed()
+
+            override fun getDescription(): String = "performClick() directly"
+
+            override fun perform(
+                uiController: UiController,
+                view: View,
+            ) {
+                view.performClick()
+            }
+        }
 }
