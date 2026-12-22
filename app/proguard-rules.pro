@@ -15,6 +15,15 @@
 # so keep the fragments (and their constructors) explicitly.
 -keep class at.priv.graf.zazentimer.fragments.* extends androidx.fragment.app.Fragment { <init>(); }
 
+# Hilt-generated base classes: keep them as separate classes. R8 vertical class
+# merging into the concrete @AndroidEntryPoint class rewrote the generated
+# super.onCreate() call to androidx.activity.ComponentActivity.onCreate, skipping
+# AppCompatActivity/FragmentActivity.onCreate. ART on API 23 resolves such a
+# rewritten invoke-super to the named class, so FragmentActivity.onCreate (and
+# with it FragmentManager.dispatchCreate()) never ran on API 23. Keeping the
+# generated class intact avoids the rewrite and preserves the normal super chain.
+-keep class at.priv.graf.zazentimer.Hilt_* { *; }
+
 # The remaining reflection is covered by library consumer rules:
 # - androidx.preference:1.2.1 (Preference inflation; preferences.xml only uses
 #   standard Preference classes)
