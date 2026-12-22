@@ -67,6 +67,7 @@ jobs:
         track: production
         status: completed
         whatsNewDirectory: distribution/whatsnew
+        mappingFile: app/build/outputs/mapping/release/mapping.txt
       continue-on-error: true
 
     - name: Upload AAB artifact
@@ -74,4 +75,11 @@ jobs:
       with:
         name: release-aab
         path: app/build/outputs/bundle/release/app-release.aab
+        retention-days: 90
+
+    - name: Upload deobfuscation mapping artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: release-mapping
+        path: app/build/outputs/mapping/release/mapping.txt
         retention-days: 90

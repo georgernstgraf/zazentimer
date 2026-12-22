@@ -1,14 +1,25 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in /usr/local/android-sdk/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the ProGuard
-# include directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/building/proguard.html
+# Project-specific R8/ProGuard rules.
+# The defaults come from getDefaultProguardFile("proguard-android-optimize.txt")
+# (in AGP 9.1.1: proguard-header/common/optimizations from the AGP jar) and the
+# consumer rules of the libraries.
 
-# Add any project specific keep options here:
+# Stack trace source attributes: AGP 9.1.1's proguard-android-optimize.txt does
+# not include SourceFile/LineNumberTable nor -renamesourcefileattribute, so keep
+# them explicitly. Line numbers also make mapping.txt carry line ranges
+# (:start:end), which Play relies on for deobfuscated crash/ANR reports.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# If your project uses will not work with shrinkResources true
-# you can use:
-# -keep class ** { *; }
+# Navigation Fragments are instantiated by class name from
+# res/navigation/nav_graph.xml. androidx.navigation ships empty consumer rules,
+# so keep the fragments (and their constructors) explicitly.
+-keep class at.priv.graf.zazentimer.fragments.* extends androidx.fragment.app.Fragment { <init>(); }
+
+# The remaining reflection is covered by library consumer rules:
+# - androidx.preference:1.2.1 (Preference inflation; preferences.xml only uses
+#   standard Preference classes)
+# - androidx.room:room-runtime:2.8.4 (-keep class * extends
+#   androidx.room.RoomDatabase { void <init>(); } for AppDatabase_Impl)
+# - com.google.dagger:hilt-android:2.59.2 (EntryPoint rules)
+# Manifest components (ZazenTimerApplication, ZazenTimerActivity, CrashActivity,
+# MeditationService, SectionEndReceiver) are kept automatically by AAPT2/AGP.
