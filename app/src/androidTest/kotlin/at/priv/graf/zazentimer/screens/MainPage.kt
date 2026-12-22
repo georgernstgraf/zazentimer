@@ -39,7 +39,23 @@ class MainPage {
 
     fun selectSessionByPosition(position: Int): MainPage {
         onView(withId(R.id.recycler_sessions))
-            .perform(RecyclerViewActions.actionOnItemAtPosition<RecyclerView.ViewHolder>(position, click()))
+            .perform(
+                RecyclerViewActions.actionOnItemAtPosition<RecyclerView.ViewHolder>(
+                    position,
+                    object : androidx.test.espresso.ViewAction {
+                        override fun getConstraints(): Matcher<View> = isDisplayed()
+
+                        override fun getDescription(): String = "click session at position $position"
+
+                        override fun perform(
+                            uiController: UiController,
+                            view: View,
+                        ) {
+                            view.performClick()
+                        }
+                    },
+                ),
+            )
         return this
     }
 

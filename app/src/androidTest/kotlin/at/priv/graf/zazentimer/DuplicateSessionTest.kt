@@ -8,11 +8,14 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiSelector
+import androidx.test.uiautomator.Until
 import at.priv.graf.zazentimer.screens.MainPage
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.hamcrest.Matchers.containsString
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,6 +50,9 @@ class DuplicateSessionTest : AbstractZazenTest() {
             .clickSessionOverflowAtPosition(0)
         val copyText = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.menu_copy_session)
         device.findObject(UiSelector().text(copyText)).click()
+
+        val copyVisible = device.wait(Until.hasObject(By.textContains("Copy of")), 5000L)
+        assertTrue("Copy of session not shown within 5s", copyVisible)
 
         onIdle()
 
